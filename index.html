@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111317">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="英语复读卡">
+  <meta property="og:title" content="IELTS × IPA 点读复读卡">
+  <meta property="og:description" content="点词即读 · 3× 跟读空拍 · 录音对比">
+  <title>IELTS × IPA 点读复读卡</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --hub-bg: #f6f7f9;
+      --hub-surface: #ffffff;
+      --hub-raised: #eef0f4;
+      --hub-anchor: #111317;
+      --hub-anchor-elev: #1c2026;
+      --hub-anchor-fg: #f6f7f9;
+      --hub-anchor-muted: #9da5b4;
+      --hub-border: rgba(20, 23, 28, 0.08);
+      --hub-border-strong: rgba(20, 23, 28, 0.16);
+      --hub-text-primary: #14171c;
+      --hub-text-secondary: #4a505c;
+      --hub-text-muted: #555d6b;
+      --hub-accent: #2454e8;
+      --hub-accent-soft: rgba(36, 84, 232, 0.09);
+      --hub-accent-fg: #ffffff;
+      --hub-pos: #146c35;
+      --hub-pos-soft: rgba(20, 108, 53, 0.1);
+      --hub-neg: #b42318;
+      --hub-neg-soft: rgba(180, 35, 24, 0.11);
+      --hub-selection-bg: rgba(36, 84, 232, 0.18);
+      --hub-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+      --hub-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Instrument Sans", "PingFang SC", sans-serif;
+      --hub-font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-panel: 20px;
+      --radius-card: 16px;
+      --radius-control: 10px;
+      --radius-chip: 6px;
+      --target-size: 28px;
+    }
+
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    ::selection { background: var(--hub-selection-bg); }
+
+    html {
+      font-family: var(--hub-font-sans);
+      background: var(--hub-bg);
+      color: var(--hub-text-primary);
+      -webkit-text-size-adjust: 100%;
+      scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      background: var(--hub-bg);
+      overflow-wrap: break-word;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--hub-font-display);
+      text-wrap: balance;
+      letter-spacing: -0.015em;
+    }
+
+    p { margin: 0; text-wrap: pretty; }
+
+    :where(button, [role="button"]) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--hub-accent);
+      outline-offset: 2px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Obsidian Contrast Anchor Header */
+    .anchor-header {
+      background: var(--hub-anchor);
+      color: var(--hub-anchor-fg);
+      padding-top: max(0.875rem, env(safe-area-inset-top, 0px));
+      padding-bottom: 1rem;
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+
+    .header-inner, .stage-inner {
+      max-inline-size: 34rem;
+      margin-inline: auto;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .nav-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--hub-anchor-elev);
+      color: var(--hub-anchor-fg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-control);
+      padding: 0 0.75rem;
+      transition: transform 240ms var(--ease-quint), background-color 200ms var(--ease-quint);
+    }
+
+    .nav-icon-btn:active { transform: scale(0.96); }
+
+    .deck-trigger {
+      flex: 1;
+      min-inline-size: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--hub-anchor-elev);
+      color: var(--hub-anchor-fg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-control);
+      padding: 0.5rem 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background-color 200ms var(--ease-quint);
+    }
+
+    .meta-strip {
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--hub-anchor-muted);
+    }
+
+    .progress-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 6px;
+      margin-top: 0.5rem;
+    }
+
+    /* Sticky Repeater Control Bar */
+    .control-dock {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 247, 249, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hub-border);
+      padding: 0.5rem max(0.875rem, env(safe-area-inset-left, 0px));
+    }
+
+    .toolbar {
+      max-inline-size: 34rem;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.375rem;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--hub-raised);
+      padding: 2px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--hub-border);
+    }
+
+    .seg-btn {
+      min-inline-size: 2.125rem;
+      min-block-size: 2.25rem;
+      border: 0;
+      background: transparent;
+      color: var(--hub-text-secondary);
+      font-size: 0.78125rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: calc(var(--radius-control) - 2px);
+      white-space: nowrap;
+      transition: background-color 200ms var(--ease-quint), color 200ms var(--ease-quint);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--hub-surface);
+      color: var(--hub-text-primary);
+      box-shadow: 0 1px 2px rgba(17, 19, 23, 0.08);
+    }
+
+    /* Main Stage */
+    .card-stage {
+      container: stage / inline-size;
+      padding: 0.875rem max(1rem, env(safe-area-inset-left, 0px)) 1rem;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .word-card {
+      background: var(--hub-surface);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-card);
+      padding: 0.875rem;
+      transition: border-color 240ms var(--ease-quint), transform 240ms var(--ease-quint);
+    }
+
+    .word-card[data-speaking="true"] {
+      border-color: var(--hub-accent);
+    }
+
+    .word-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .word-tap-btn {
+      flex: 1;
+      min-inline-size: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 0.25rem 0.375rem;
+      margin: -0.25rem -0.375rem;
+      border-radius: var(--radius-control);
+      color: var(--hub-text-primary);
+      transition: background-color 180ms var(--ease-quint);
+    }
+
+    .word-tap-btn:active {
+      background: var(--hub-raised);
+    }
+
+    .word-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .word-en {
+      font-family: var(--hub-font-display);
+      font-size: 1.3125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--hub-text-primary);
+    }
+
+    .word-ipa {
+      font-family: var(--hub-font-mono);
+      font-size: 0.875rem;
+      color: var(--hub-text-muted);
+    }
+
+    .word-meaning {
+      font-size: 0.875rem;
+      color: var(--hub-text-secondary);
+      font-weight: 500;
+    }
+
+    .action-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-chip);
+      background: var(--hub-accent-soft);
+      color: var(--hub-accent);
+      font-family: var(--hub-font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .step-pill[hidden] { display: none; }
+
+    .shadow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      background: var(--hub-raised);
+      color: var(--hub-text-primary);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-control);
+      padding: 0.375rem 0.625rem;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      transition: background-color 200ms var(--ease-quint), color 200ms var(--ease-quint), border-color 200ms var(--ease-quint);
+    }
+
+    .shadow-btn[data-recording="true"] {
+      background: var(--hub-neg-soft);
+      color: var(--hub-neg);
+      border-color: rgba(180, 35, 24, 0.3);
+    }
+
+    .shadow-btn[data-has-clip="true"]:not([data-recording="true"]) {
+      background: var(--hub-pos-soft);
+      color: var(--hub-pos);
+      border-color: rgba(20, 108, 53, 0.25);
+    }
+
+    .sentence-btn {
+      margin-top: 0.625rem;
+      inline-size: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.625rem;
+      text-align: left;
+      background: var(--hub-bg);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-control);
+      padding: 0.625rem 0.75rem;
+      color: var(--hub-text-primary);
+      transition: background-color 200ms var(--ease-quint), border-color 200ms var(--ease-quint);
+    }
+
+    .sentence-btn:active { background: var(--hub-raised); }
+
+    .sentence-btn[data-active="true"] {
+      background: var(--hub-accent-soft);
+      border-color: rgba(36, 84, 232, 0.32);
+    }
+
+    .sentence-text {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--hub-text-primary);
+    }
+
+    .sent-token {
+      border-radius: 4px;
+      padding: 0 1px;
+      transition: background-color 120ms var(--ease-quint), color 120ms var(--ease-quint);
+    }
+
+    .sent-token[data-spoken="true"] {
+      background: var(--hub-accent);
+      color: var(--hub-accent-fg);
+    }
+
+    .play-glyph {
+      flex-shrink: 0;
+      color: var(--hub-text-muted);
+    }
+
+    .sentence-btn[data-active="true"] .play-glyph {
+      color: var(--hub-accent);
+    }
+
+    /* IPA Contrast & Review Panels */
+    .sub-panel {
+      margin-top: 0.75rem;
+      background: var(--hub-surface);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-card);
+      padding: 0.875rem;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.625rem;
+    }
+
+    .panel-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--hub-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pair-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .pair-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .pair-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--hub-bg);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-control);
+      padding: 0.5rem;
+      text-align: center;
+      transition: background-color 180ms var(--ease-quint), border-color 180ms var(--ease-quint);
+    }
+
+    .pair-chip[data-active="true"] {
+      background: var(--hub-accent-soft);
+      border-color: var(--hub-accent);
+    }
+
+    .pair-word {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--hub-text-primary);
+    }
+
+    .pair-ipa {
+      font-family: var(--hub-font-mono);
+      font-size: 0.78125rem;
+      color: var(--hub-text-muted);
+    }
+
+    .pair-vs-btn {
+      background: var(--hub-raised);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-control);
+      padding: 0.375rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--hub-text-secondary);
+    }
+
+    .review-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .review-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.375rem;
+      max-inline-size: 100%;
+      text-align: left;
+      background: var(--hub-bg);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--radius-control);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .review-chip[data-active="true"] {
+      background: var(--hub-accent-soft);
+      border-color: var(--hub-accent);
+    }
+
+    .review-en { font-weight: 700; color: var(--hub-text-primary); }
+    .review-zh { color: var(--hub-text-muted); font-size: 0.8125rem; }
+
+    /* Fixed Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--hub-border);
+      padding-top: 0.625rem;
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+
+    .bottom-inner {
+      max-inline-size: 34rem;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .primary-play-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--hub-accent);
+      color: var(--hub-accent-fg);
+      border: 0;
+      border-radius: var(--radius-control);
+      padding: 0.75rem 1rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      transition: transform 200ms var(--ease-quint), background-color 200ms var(--ease-quint);
+    }
+
+    .primary-play-btn:active { transform: scale(0.98); }
+
+    .primary-play-btn[data-playing="true"] {
+      background: var(--hub-anchor);
+    }
+
+    .status-toast {
+      font-size: 0.78125rem;
+      color: var(--hub-text-secondary);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    /* Native Dialog Sheet */
+    dialog.deck-dialog {
+      border: 1px solid var(--hub-border-strong);
+      border-radius: var(--radius-panel);
+      padding: 0;
+      inline-size: min(92vw, 32rem);
+      max-block-size: 78dvh;
+      background: var(--hub-surface);
+      color: var(--hub-text-primary);
+    }
+
+    dialog.deck-dialog::backdrop {
+      background: rgba(17, 19, 23, 0.48);
+    }
+
+    .dialog-head {
+      position: sticky;
+      top: 0;
+      background: var(--hub-surface);
+      border-bottom: 1px solid var(--hub-border);
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialog-list {
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .deck-item-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      inline-size: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-control);
+      padding: 0.625rem 0.75rem;
+      color: var(--hub-text-primary);
+      font-size: 0.875rem;
+    }
+
+    .deck-item-btn[aria-current="true"] {
+      background: var(--hub-accent-soft);
+      color: var(--hub-accent);
+      font-weight: 700;
+    }
+
+    @container stage (inline-size > 30rem) {
+      .word-card { padding: 1rem 1.125rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="anchor-header">
+    <div class="header-inner">
+      <div class="nav-row">
+        <button type="button" class="nav-icon-btn" id="prevCardBtn" aria-label="上一张卡片">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="deck-trigger" id="openDeckBtn" aria-label="切换主题卡片">
+          <span id="cardTitleText">03 · Health ⑵</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="nav-icon-btn" id="nextCardBtn" aria-label="下一张卡片">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="meta-strip">
+        <span id="themeSubText">健康 · 音标 /aɪ/ vs /ɪ/</span>
+        <span class="tabular" id="progressStatText">15 / 175 词</span>
+      </div>
+      <svg class="progress-svg" id="progressSvg" viewBox="0 0 350 6" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </header>
+
+  <section class="control-dock" aria-label="复读参数设置">
+    <div class="toolbar">
+      <div class="seg-group" role="group" aria-label="复读次数">
+        <button type="button" class="seg-btn tabular" data-repeat="1" aria-pressed="false">1×</button>
+        <button type="button" class="seg-btn tabular" data-repeat="3" aria-pressed="true">3× 复读</button>
+        <button type="button" class="seg-btn" data-repeat="0" aria-pressed="false">循环</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="英美发音">
+        <button type="button" class="seg-btn" data-accent="uk" aria-pressed="true">英</button>
+        <button type="button" class="seg-btn" data-accent="us" aria-pressed="false">美</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="语速">
+        <button type="button" class="seg-btn tabular" data-rate="1" aria-pressed="true">1.0×</button>
+        <button type="button" class="seg-btn tabular" data-rate="0.75" aria-pressed="false">0.75×</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="card-stage">
+    <div class="stage-inner">
+      <div class="word-list" id="wordList"></div>
+
+      <section class="sub-panel" id="ipaPanel" aria-labelledby="ipaPanelHeading">
+        <div class="panel-head">
+          <h2 class="panel-label" id="ipaPanelHeading">音标最小对立组</h2>
+          <span class="word-ipa" id="ipaFocusBadge">/aɪ/ vs /ɪ/</span>
+        </div>
+        <div class="pair-grid" id="pairGrid"></div>
+      </section>
+
+      <section class="sub-panel" id="reviewPanel" aria-labelledby="reviewPanelHeading" hidden>
+        <div class="panel-head">
+          <h2 class="panel-label" id="reviewPanelHeading">艾宾浩斯旧词回炉</h2>
+          <span class="word-ipa">点按复读</span>
+        </div>
+        <div class="review-chips" id="reviewChips"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="primary-play-btn" id="playAllBtn" data-playing="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="playAllIcon"><path d="M6 4l14 8-14 8V4z"/></svg>
+        <span id="playAllLabel">整卡连播复读</span>
+      </button>
+      <div class="status-toast tabular" id="statusToast" aria-live="polite">点词句即读</div>
+    </div>
+  </footer>
+
+  <dialog class="deck-dialog" id="deckDialog" aria-label="选择卡片">
+    <div class="dialog-head">
+      <h2 style="font-size:1rem;">35 主题 · 70 张微卡</h2>
+      <button type="button" class="shadow-btn" id="closeDeckBtn">关闭</button>
+    </div>
+    <div class="dialog-list" id="deckList"></div>
+  </dialog>
+
+  <script src="cards-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const deck = window.IELTS_DECK || { totalWords: 175, cards: [], lexicon: {} };
+      const cards = deck.cards;
+      const cardById = new Map(cards.map((c, idx) => [c.id.toUpperCase(), { card: c, idx }]));
+
+      const state = {
+        cardIndex: 5, // defaults to THEME03-P2
+        reviewWords: [],
+        repeatCount: Number(localStorage.getItem("hub_eng_repeat") ?? 3),
+        accent: localStorage.getItem("hub_eng_accent") || "uk",
+        rate: Number(localStorage.getItem("hub_eng_rate") || 1),
+        activeKey: null,
+        sessionToken: 0,
+        recordings: new Map(),
+        activeRecorder: null
+      };
+
+      // Voice resolution hardened for iOS Safari & macOS
+      let cachedVoices = [];
+      function refreshVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const list = window.speechSynthesis.getVoices();
+        if (list && list.length) cachedVoices = list;
+      }
+      refreshVoices();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+      }
+
+      function pickVoice(accent) {
+        refreshVoices();
+        if (!cachedVoices.length) return null;
+        const wantUS = accent === "us";
+        const preferred = wantUS
+          ? ["Samantha", "Ava", "Nicky", "Aaron", "Alex"]
+          : ["Daniel", "Martha", "Arthur", "Serena", "Kate", "Moira"];
+        for (const name of preferred) {
+          const hit = cachedVoices.find((v) => v.name.includes(name) && v.lang.toLowerCase().startsWith("en"));
+          if (hit) return hit;
+        }
+        const targetLang = wantUS ? "en-us" : "en-gb";
+        return (
+          cachedVoices.find((v) => v.lang.toLowerCase().replace("_", "-") === targetLang) ||
+          cachedVoices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
+          null
+        );
+      }
+
+      function setStatus(msg) {
+        const el = document.getElementById("statusToast");
+        if (el) el.textContent = msg;
+      }
+
+      function clearActiveHighlights() {
+        document.querySelectorAll("[data-speaking='true']").forEach((el) => el.removeAttribute("data-speaking"));
+        document.querySelectorAll("[data-active='true']").forEach((el) => el.removeAttribute("data-active"));
+        document.querySelectorAll(".sent-token[data-spoken='true']").forEach((el) => el.removeAttribute("data-spoken"));
+        document.querySelectorAll(".step-pill").forEach((el) => { el.hidden = true; el.textContent = ""; });
+        const playBtn = document.getElementById("playAllBtn");
+        const playLbl = document.getElementById("playAllLabel");
+        if (playBtn && playLbl) {
+          playBtn.dataset.playing = "false";
+          playLbl.textContent = "整卡连播复读";
+        }
+      }
+
+      function stopAllAudio() {
+        state.sessionToken += 1;
+        state.activeKey = null;
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        window.__activeUtter = null;
+        clearActiveHighlights();
+      }
+
+      function speakOnce(text, opts = {}) {
+        return new Promise((resolve) => {
+          const token = opts.token;
+          if (!("speechSynthesis" in window) || token !== state.sessionToken) {
+            resolve(false);
+            return;
+          }
+          window.speechSynthesis.cancel();
+          setTimeout(() => {
+            if (token !== state.sessionToken) {
+              resolve(false);
+              return;
+            }
+            const utter = new SpeechSynthesisUtterance(text);
+            window.__activeUtter = utter;
+            const voice = pickVoice(opts.accent || state.accent);
+            if (voice) utter.voice = voice;
+            utter.lang = (opts.accent || state.accent) === "us" ? "en-US" : "en-GB";
+            utter.rate = opts.rate || state.rate;
+
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(watchdog);
+              resolve(ok);
+            };
+
+            const timeoutMs = Math.max(4000, Math.ceil((text.length * 145) / (utter.rate || 1)));
+            const watchdog = setTimeout(() => finish(true), timeoutMs);
+
+            if (typeof opts.onBoundaryChar === "function") {
+              utter.onboundary = (ev) => {
+                if (ev.name === "word" || typeof ev.charIndex === "number") {
+                  opts.onBoundaryChar(ev.charIndex);
+                }
+              };
+            }
+            utter.onend = () => finish(true);
+            utter.onerror = () => finish(false);
+            window.speechSynthesis.speak(utter);
+          }, 35);
+        });
+      }
+
+      function waitMs(ms, token) {
+        return new Promise((resolve) => {
+          setTimeout(() => resolve(token === state.sessionToken), ms);
+        });
+      }
+
+      async function playRepeatable({ key, text, gapMs, cardEl, activeEl, pillEl, tokenSpans }) {
+        if (state.activeKey === key) {
+          stopAllAudio();
+          setStatus("已停止");
+          return;
+        }
+        stopAllAudio();
+        const token = state.sessionToken;
+        state.activeKey = key;
+
+        if (cardEl) cardEl.dataset.speaking = "true";
+        if (activeEl) activeEl.dataset.active = "true";
+
+        const total = state.repeatCount; // 0 means infinite loop
+        let round = 0;
+
+        while (token === state.sessionToken) {
+          round += 1;
+          const label = total === 0 ? `循环 #${round}` : `${round} / ${total}`;
+          if (pillEl) {
+            pillEl.hidden = false;
+            pillEl.textContent = label;
+          }
+          setStatus(`复读 ${label}`);
+
+          const ok = await speakOnce(text, {
+            token,
+            onBoundaryChar: tokenSpans
+              ? (charIdx) => {
+                  tokenSpans.forEach((sp) => {
+                    const start = Number(sp.dataset.start);
+                    const end = Number(sp.dataset.end);
+                    if (charIdx >= start && charIdx <= end) {
+                      sp.dataset.spoken = "true";
+                    } else {
+                      sp.removeAttribute("data-spoken");
+                    }
+                  });
+                }
+              : null
+          });
+
+          if (tokenSpans) {
+            tokenSpans.forEach((sp) => sp.removeAttribute("data-spoken"));
+          }
+          if (!ok || token !== state.sessionToken) break;
+          if (total > 0 && round >= total) break;
+
+          setStatus("跟读空拍...");
+          const keepGoing = await waitMs(gapMs, token);
+          if (!keepGoing) break;
+        }
+
+        if (token === state.sessionToken) {
+          state.activeKey = null;
+          clearActiveHighlights();
+          setStatus("点词句即读");
+        }
+      }
+
+      async function playCardSequence() {
+        if (state.activeKey === "ALL_CARD") {
+          stopAllAudio();
+          setStatus("已停止连播");
+          return;
+        }
+        stopAllAudio();
+        const token = state.sessionToken;
+        state.activeKey = "ALL_CARD";
+        const card = cards[state.cardIndex];
+        const playBtn = document.getElementById("playAllBtn");
+        const playLbl = document.getElementById("playAllLabel");
+        playBtn.dataset.playing = "true";
+        playLbl.textContent = "停止连播";
+
+        const rounds = state.repeatCount === 0 ? 1 : Math.min(state.repeatCount, 3);
+        for (let i = 0; i < card.words.length; i++) {
+          if (token !== state.sessionToken) return;
+          const wObj = card.words[i];
+          const cardEl = document.querySelector(`[data-word-idx="${i}"]`);
+          const pillEl = cardEl ? cardEl.querySelector(".step-pill") : null;
+          if (cardEl) cardEl.dataset.speaking = "true";
+
+          for (let r = 1; r <= rounds; r++) {
+            if (token !== state.sessionToken) return;
+            if (pillEl) { pillEl.hidden = false; pillEl.textContent = `${r}/${rounds}`; }
+            setStatus(`${wObj.w} (${r}/${rounds})`);
+            await speakOnce(wObj.w, { token });
+            if (!(await waitMs(650, token))) return;
+          }
+
+          const sentBtn = cardEl ? cardEl.querySelector(".sentence-btn") : null;
+          if (sentBtn) sentBtn.dataset.active = "true";
+          setStatus("例句示范");
+          await speakOnce(wObj.s, { token });
+          if (sentBtn) sentBtn.removeAttribute("data-active");
+          if (cardEl) cardEl.removeAttribute("data-speaking");
+          if (pillEl) pillEl.hidden = true;
+          if (!(await waitMs(750, token))) return;
+        }
+
+        for (let p = 0; p < card.pairs.length; p++) {
+          if (token !== state.sessionToken) return;
+          const [wA, , wB] = card.pairs[p];
+          setStatus(`对立组 ${wA} / ${wB}`);
+          await speakOnce(`${wA}. ${wB}.`, { token, rate: 0.85 });
+          if (!(await waitMs(550, token))) return;
+        }
+
+        if (token === state.sessionToken) {
+          state.activeKey = null;
+          clearActiveHighlights();
+          setStatus("整卡连播完成");
+        }
+      }
+
+      // Shadowing Microphone Recorder + Original-vs-Self Back-to-Back Playback
+      async function toggleShadowRecord(wordObj, btnEl) {
+        stopAllAudio();
+
+        if (state.activeRecorder && state.activeRecorder.btn === btnEl) {
+          state.activeRecorder.recorder.stop();
+          return;
+        }
+        if (state.activeRecorder) {
+          state.activeRecorder.recorder.stop();
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+          setStatus("当前环境不支持录音");
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = MediaRecorder.isTypeSupported("audio/mp4")
+            ? "audio/mp4"
+            : MediaRecorder.isTypeSupported("audio/webm")
+              ? "audio/webm"
+              : "";
+          const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          const chunks = [];
+
+          btnEl.dataset.recording = "true";
+          btnEl.querySelector(".shadow-label").textContent = "停止";
+          setStatus(`请跟读 ${wordObj.w}...`);
+
+          const autoStop = setTimeout(() => {
+            if (recorder.state === "recording") recorder.stop();
+          }, 4200);
+
+          state.activeRecorder = { recorder, btn: btnEl };
+
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          recorder.onstop = async () => {
+            clearTimeout(autoStop);
+            // Release mic tracks immediately so iOS restores full bottom-speaker volume
+            stream.getTracks().forEach((t) => t.stop());
+            state.activeRecorder = null;
+            btnEl.removeAttribute("data-recording");
+
+            if (!chunks.length) {
+              btnEl.querySelector(".shadow-label").textContent = "跟读";
+              return;
+            }
+            const blob = new Blob(chunks, { type: recorder.mimeType || "audio/mp4" });
+            const oldUrl = state.recordings.get(wordObj.w);
+            if (oldUrl) URL.revokeObjectURL(oldUrl);
+            const url = URL.createObjectURL(blob);
+            state.recordings.set(wordObj.w, url);
+            btnEl.dataset.hasClip = "true";
+            btnEl.querySelector(".shadow-label").textContent = "对比";
+
+            await waitMs(180, state.sessionToken);
+            await playComparison(wordObj.w, url);
+          };
+
+          recorder.start();
+        } catch (err) {
+          setStatus("未开启麦克风权限");
+        }
+      }
+
+      async function playComparison(wordText, audioUrl) {
+        stopAllAudio();
+        const token = state.sessionToken;
+        setStatus("原音示范...");
+        const ok = await speakOnce(wordText, { token });
+        if (!ok || token !== state.sessionToken) return;
+        await waitMs(320, token);
+        if (token !== state.sessionToken) return;
+        setStatus("你的发音...");
+        await new Promise((resolve) => {
+          const audio = new Audio(audioUrl);
+          audio.onended = resolve;
+          audio.onerror = resolve;
+          audio.play().catch(resolve);
+        });
+        if (token === state.sessionToken) setStatus("对比回放完成");
+      }
+
+      function buildSentenceTokens(sentence, container) {
+        container.innerHTML = "";
+        const spans = [];
+        const regex = /\S+/g;
+        let lastIdx = 0;
+        let match;
+        while ((match = regex.exec(sentence)) !== null) {
+          if (match.index > lastIdx) {
+            container.appendChild(document.createTextNode(sentence.slice(lastIdx, match.index)));
+          }
+          const sp = document.createElement("span");
+          sp.className = "sent-token";
+          sp.textContent = match[0];
+          sp.dataset.start = String(match.index);
+          sp.dataset.end = String(match.index + match[0].length);
+          container.appendChild(sp);
+          spans.push(sp);
+          lastIdx = match.index + match[0].length;
+        }
+        if (lastIdx < sentence.length) {
+          container.appendChild(document.createTextNode(sentence.slice(lastIdx)));
+        }
+        return spans;
+      }
+
+      function renderProgressSvg(activeThemeIdx) {
+        const svg = document.getElementById("progressSvg");
+        svg.innerHTML = "";
+        const segW = 8;
+        const gap = 2;
+        for (let i = 0; i < 35; i++) {
+          const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          rect.setAttribute("x", String(i * (segW + gap)));
+          rect.setAttribute("y", "0");
+          rect.setAttribute("width", String(segW));
+          rect.setAttribute("height", "6");
+          rect.setAttribute("rx", "2");
+          if (i < activeThemeIdx) {
+            rect.setAttribute("fill", "#2454e8");
+          } else if (i === activeThemeIdx) {
+            rect.setAttribute("fill", "#f6f7f9");
+          } else {
+            rect.setAttribute("fill", "rgba(255,255,255,0.16)");
+          }
+          svg.appendChild(rect);
+        }
+      }
+
+      function renderCard() {
+        stopAllAudio();
+        const card = cards[state.cardIndex];
+        if (!card) return;
+
+        localStorage.setItem("hub_eng_last_card", card.id);
+        document.getElementById("cardTitleText").textContent = card.title;
+        document.getElementById("themeSubText").textContent = `${card.themeZh} · 音标 ${card.ipaLabel}`;
+        const endWordNum = card.offset + card.words.length;
+        document.getElementById("progressStatText").textContent = `${endWordNum} / ${deck.totalWords} 词`;
+        renderProgressSvg(Number(card.num) - 1);
+
+        const wordList = document.getElementById("wordList");
+        wordList.innerHTML = "";
+
+        card.words.forEach((wObj, idx) => {
+          const article = document.createElement("article");
+          article.className = "word-card";
+          article.dataset.wordIdx = String(idx);
+
+          const headRow = document.createElement("div");
+          headRow.className = "word-head-row";
+
+          const wordTapBtn = document.createElement("button");
+          wordTapBtn.type = "button";
+          wordTapBtn.className = "word-tap-btn";
+          wordTapBtn.setAttribute("aria-label", `点读单词 ${wObj.w}`);
+          wordTapBtn.innerHTML = `
+            <span class="word-title-line">
+              <span class="word-en">${wObj.w}</span>
+              <span class="word-ipa">${wObj.ipa}</span>
+            </span>
+            <span class="word-meaning">${wObj.pos} ${wObj.zh}</span>
+          `;
+
+          const actionCluster = document.createElement("div");
+          actionCluster.className = "action-cluster";
+
+          const stepPill = document.createElement("span");
+          stepPill.className = "step-pill tabular";
+          stepPill.hidden = true;
+
+          const shadowBtn = document.createElement("button");
+          shadowBtn.type = "button";
+          shadowBtn.className = "shadow-btn";
+          shadowBtn.setAttribute("aria-label", `录音跟读对比 ${wObj.w}`);
+          const hasClip = state.recordings.has(wObj.w);
+          if (hasClip) shadowBtn.dataset.hasClip = "true";
+          shadowBtn.innerHTML = `
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span class="shadow-label">${hasClip ? "对比" : "跟读"}</span>
+          `;
+
+          let pressTimer = null;
+          shadowBtn.addEventListener("click", () => {
+            if (state.recordings.has(wObj.w) && !state.activeRecorder) {
+              playComparison(wObj.w, state.recordings.get(wObj.w));
+            } else {
+              toggleShadowRecord(wObj, shadowBtn);
+            }
+          });
+          shadowBtn.addEventListener("dblclick", (e) => {
+            e.preventDefault();
+            toggleShadowRecord(wObj, shadowBtn);
+          });
+          shadowBtn.addEventListener("touchstart", () => {
+            if (!state.recordings.has(wObj.w)) return;
+            pressTimer = setTimeout(() => toggleShadowRecord(wObj, shadowBtn), 520);
+          }, { passive: true });
+          shadowBtn.addEventListener("touchend", () => clearTimeout(pressTimer));
+
+          actionCluster.append(stepPill, shadowBtn);
+          headRow.append(wordTapBtn, actionCluster);
+
+          const sentBtn = document.createElement("button");
+          sentBtn.type = "button";
+          sentBtn.className = "sentence-btn";
+          sentBtn.setAttribute("aria-label", `点读例句 ${wObj.s}`);
+          const sentText = document.createElement("span");
+          sentText.className = "sentence-text";
+          const tokenSpans = buildSentenceTokens(wObj.s, sentText);
+
+          const glyph = document.createElement("span");
+          glyph.className = "play-glyph";
+          glyph.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+          sentBtn.append(sentText, glyph);
+
+          wordTapBtn.addEventListener("click", () => {
+            playRepeatable({
+              key: `word-${idx}`,
+              text: wObj.w,
+              gapMs: 850,
+              cardEl: article,
+              activeEl: null,
+              pillEl: stepPill
+            });
+          });
+
+          sentBtn.addEventListener("click", () => {
+            playRepeatable({
+              key: `sent-${idx}`,
+              text: wObj.s,
+              gapMs: 1200,
+              cardEl: article,
+              activeEl: sentBtn,
+              pillEl: stepPill,
+              tokenSpans
+            });
+          });
+
+          article.append(headRow, sentBtn);
+          wordList.appendChild(article);
+        });
+
+        // IPA minimal pairs
+        document.getElementById("ipaFocusBadge").textContent = card.ipaLabel;
+        const pairGrid = document.getElementById("pairGrid");
+        pairGrid.innerHTML = "";
+        card.pairs.forEach((pair, pIdx) => {
+          const [wA, ipaA, wB, ipaB] = pair;
+          const row = document.createElement("div");
+          row.className = "pair-row";
+
+          const btnA = document.createElement("button");
+          btnA.type = "button";
+          btnA.className = "pair-chip";
+          btnA.innerHTML = `<span class="pair-word">${wA}</span><span class="pair-ipa">${ipaA}</span>`;
+          btnA.addEventListener("click", () => {
+            playRepeatable({ key: `pair-${pIdx}-a`, text: wA, gapMs: 750, activeEl: btnA });
+          });
+
+          const vsBtn = document.createElement("button");
+          vsBtn.type = "button";
+          vsBtn.className = "pair-vs-btn";
+          vsBtn.setAttribute("aria-label", `对比连读 ${wA} 与 ${wB}`);
+          vsBtn.textContent = "对比";
+          vsBtn.addEventListener("click", () => {
+            playRepeatable({ key: `pair-${pIdx}-ab`, text: `${wA}. ${wB}.`, gapMs: 950, activeEl: vsBtn });
+          });
+
+          const btnB = document.createElement("button");
+          btnB.type = "button";
+          btnB.className = "pair-chip";
+          btnB.innerHTML = `<span class="pair-word">${wB}</span><span class="pair-ipa">${ipaB}</span>`;
+          btnB.addEventListener("click", () => {
+            playRepeatable({ key: `pair-${pIdx}-b`, text: wB, gapMs: 750, activeEl: btnB });
+          });
+
+          row.append(btnA, vsBtn, btnB);
+          pairGrid.appendChild(row);
+        });
+
+        // Ebbinghaus review strip
+        const reviewPanel = document.getElementById("reviewPanel");
+        const reviewChips = document.getElementById("reviewChips");
+        reviewChips.innerHTML = "";
+        let reviews = state.reviewWords
+          .map((w) => deck.lexicon[w.toLowerCase()])
+          .filter(Boolean);
+
+        if (!reviews.length && state.cardIndex >= 2) {
+          const prevCard = cards[state.cardIndex - 2];
+          reviews = prevCard ? prevCard.words.slice(0, 2) : [];
+        }
+
+        if (reviews.length) {
+          reviewPanel.hidden = false;
+          reviews.forEach((rObj, rIdx) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "review-chip";
+            chip.innerHTML = `<span class="review-en">${rObj.w}</span><span class="word-ipa">${rObj.ipa}</span><span class="review-zh">${rObj.zh}</span>`;
+            chip.addEventListener("click", () => {
+              playRepeatable({ key: `rev-${rIdx}`, text: rObj.w, gapMs: 800, activeEl: chip });
+            });
+            reviewChips.appendChild(chip);
+          });
+        } else {
+          reviewPanel.hidden = true;
+        }
+
+        document.getElementById("prevCardBtn").disabled = state.cardIndex <= 0;
+        document.getElementById("nextCardBtn").disabled = state.cardIndex >= cards.length - 1;
+      }
+
+      function parseRoute() {
+        const rawHash = (window.location.hash || "").replace(/^#/, "");
+        const [hashPath, hashQuery] = rawHash.split("?");
+        const params = new URLSearchParams(hashQuery || window.location.search || "");
+
+        const cardParam = (hashPath || params.get("c") || localStorage.getItem("hub_eng_last_card") || "THEME03-P2").toUpperCase();
+        if (cardById.has(cardParam)) {
+          state.cardIndex = cardById.get(cardParam).idx;
+        }
+        const rParam = params.get("r");
+        state.reviewWords = rParam ? rParam.split(/[,+-]+/).map((s) => s.trim()).filter(Boolean) : [];
+      }
+
+      function syncHash() {
+        const card = cards[state.cardIndex];
+        if (!card) return;
+        const suffix = state.reviewWords.length ? `?r=${encodeURIComponent(state.reviewWords.join("-"))}` : "";
+        history.replaceState(null, "", `#${card.id}${suffix}`);
+      }
+
+      function syncSegControls() {
+        document.querySelectorAll("[data-repeat]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.repeat) === state.repeatCount));
+        });
+        document.querySelectorAll("[data-accent]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.accent === state.accent));
+        });
+        document.querySelectorAll("[data-rate]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.rate) === state.rate));
+        });
+      }
+
+      document.querySelectorAll("[data-repeat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.repeatCount = Number(btn.dataset.repeat);
+          localStorage.setItem("hub_eng_repeat", String(state.repeatCount));
+          syncSegControls();
+        });
+      });
+
+      document.querySelectorAll("[data-accent]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.accent = btn.dataset.accent;
+          localStorage.setItem("hub_eng_accent", state.accent);
+          syncSegControls();
+        });
+      });
+
+      document.querySelectorAll("[data-rate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.rate = Number(btn.dataset.rate);
+          localStorage.setItem("hub_eng_rate", String(state.rate));
+          syncSegControls();
+        });
+      });
+
+      document.getElementById("prevCardBtn").addEventListener("click", () => {
+        if (state.cardIndex > 0) {
+          state.cardIndex -= 1;
+          state.reviewWords = [];
+          syncHash();
+          renderCard();
+        }
+      });
+
+      document.getElementById("nextCardBtn").addEventListener("click", () => {
+        if (state.cardIndex < cards.length - 1) {
+          state.cardIndex += 1;
+          state.reviewWords = [];
+          syncHash();
+          renderCard();
+        }
+      });
+
+      document.getElementById("playAllBtn").addEventListener("click", playCardSequence);
+
+      // Deck picker dialog
+      const dialog = document.getElementById("deckDialog");
+      document.getElementById("openDeckBtn").addEventListener("click", () => {
+        const list = document.getElementById("deckList");
+        list.innerHTML = "";
+        cards.forEach((c, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "deck-item-btn";
+          if (idx === state.cardIndex) b.setAttribute("aria-current", "true");
+          b.innerHTML = `<span>${c.title} · ${c.themeZh}</span><span class="word-ipa">${c.words.map((w) => w.w).join(" / ")}</span>`;
+          b.addEventListener("click", () => {
+            state.cardIndex = idx;
+            state.reviewWords = [];
+            syncHash();
+            renderCard();
+            dialog.close();
+          });
+          list.appendChild(b);
+        });
+        dialog.showModal();
+      });
+
+      document.getElementById("closeDeckBtn").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      window.addEventListener("hashchange", () => {
+        parseRoute();
+        renderCard();
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+
+      syncSegControls();
+      parseRoute();
+      renderCard();
+    })();
+  </script>
+</body>
+</html>
